@@ -24,7 +24,7 @@
 <header><h1>Gota</h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="bajar">Descargar app</button><button id="tema">Modo claro / oscuro</button></header>
 <dialog id="guia" aria-label="Cómo instalar la app">
   <button id="cerrar">Cerrar</button> <button id="instalar" hidden>Instalar ahora</button>
-  <img id="gif" alt="6 pasos: abrir la página en Safari o Chrome, exportar una copia si ya tenés datos, en iPhone Compartir y Agregar a inicio, en Android menú e Instalar app, abrir el ícono e importar la copia si hace falta, y probar en modo avión.">
+  <video id="gif" aria-label="6 pasos: abrir la página en Safari o Chrome, exportar una copia si ya tenés datos, en iPhone Compartir y Agregar a inicio, en Android menú e Instalar app, abrir el ícono e importar la copia si hace falta, y probar en modo avión." muted playsinline loop controls preload="none"></video>
 </dialog>
 <nav aria-label="Secciones"><button data-tab="color">Color</button><button data-tab="catalogo">Catálogo</button><button data-tab="trabajos">Trabajos</button></nav>
 <main>
@@ -94,8 +94,9 @@
 <script>
 let pedido=null;
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); pedido=e; $('instalar').hidden=false; });
-$('bajar').onclick=()=>{ $('gif').src='instalar.gif'; $('guia').showModal(); };
+$('bajar').onclick=()=>{ const v=$('gif'); if(!v.getAttribute('src')) v.src='instalar.mp4'; $('guia').showModal(); v.currentTime=0; v.play().catch(()=>{}); };
 $('cerrar').onclick=()=>$('guia').close();
+$('guia').addEventListener('close',()=>$('gif').pause());
 $('instalar').onclick=()=>{ pedido.prompt(); pedido=null; $('instalar').hidden=true; };
 if(matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('bajar').hidden=true;
 </script>
