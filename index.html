@@ -18,10 +18,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#141a22">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
-<header><h1>Gota</h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="tema">Modo claro / oscuro</button></header>
+<header><h1>Gota</h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="bajar">Descargar app</button><button id="tema">Modo claro / oscuro</button></header>
+<dialog id="guia" aria-label="Cómo instalar la app">
+  <button id="cerrar">Cerrar</button> <button id="instalar" hidden>Instalar ahora</button>
+  <img id="gif" alt="6 pasos: abrir la página en Safari o Chrome, exportar una copia si ya tenés datos, en iPhone Compartir y Agregar a inicio, en Android menú e Instalar app, abrir el ícono e importar la copia si hace falta, y probar en modo avión.">
+</dialog>
 <nav aria-label="Secciones"><button data-tab="color">Color</button><button data-tab="catalogo">Catálogo</button><button data-tab="trabajos">Trabajos</button></nav>
 <main>
   <section data-tab="color">
@@ -83,10 +87,18 @@
 </main>
 <footer>Gota · © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados.</footer>
 <script src="jszip.min.js"></script>
-<script src="data.js?v=10"></script>
-<script src="script.js?v=10"></script>
-<script src="trabajo.js?v=10"></script>
-<script src="copia.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="script.js?v=11"></script>
+<script src="trabajo.js?v=11"></script>
+<script src="copia.js?v=11"></script>
+<script>
+let pedido=null;
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); pedido=e; $('instalar').hidden=false; });
+$('bajar').onclick=()=>{ $('gif').src='instalar.gif'; $('guia').showModal(); };
+$('cerrar').onclick=()=>$('guia').close();
+$('instalar').onclick=()=>{ pedido.prompt(); pedido=null; $('instalar').hidden=true; };
+if(matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('bajar').hidden=true;
+</script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

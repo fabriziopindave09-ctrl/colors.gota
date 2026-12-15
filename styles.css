@@ -61,3 +61,7 @@ input.ml{width:70px}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;max-width:960px;margin:auto;padding:8px 16px;background:var(--bg)}
 nav button{flex:1}
 nav button[aria-pressed=true]{background:var(--ac);color:var(--bg);font-weight:700}
+dialog{max-width:min(92vw,420px);max-height:92dvh;padding:12px;border:0;border-radius:14px;background:var(--card);color:var(--tx)}
+dialog::backdrop{background:#000a}
+#gif{display:block;max-width:100%;max-height:calc(92dvh - 80px);margin:10px auto 0;border-radius:10px}
+header button[hidden]{display:none}
