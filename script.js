@@ -66,16 +66,37 @@ try{ marca=localStorage.getItem('marca')||marca; }catch{}
 const activas = m => catalogo.filter(t=>t.usar && t.marca===m).length;
 let historial=leer('historial',[]);
 let color=[120,160,90], actual;
+// Mejor receta para un color (sin tocar la pantalla); null si no hay tintas marcadas
+function mejorReceta(meta){
+  const L=lab(meta);
+  let mejor=Infinity, r0=null;
+  for(const r of RECETAS){
+    const d=dist(L,r.lab), nota=d+r.t*.05; // ante empate, menos gotas
+    if(nota<mejor){mejor=nota; r0={...r,d,meta};}
+  }
+  return r0;
+}
+// Lavados: [partes de mezcla, partes de diluyente]. Del más oscuro al más claro
+const DILUYENTE='Diluyente';
+const LAVADOS=[[1,0],[3,1],[1,1],[1,3],[1,9]];
+// Color de un lavado visto sobre fondo claro: mezcla en luz lineal con el blanco
+const lavado=(rgb,c)=>rgb.map(v=>srgb(c*lin(v)+(1-c)));
+function mostrarLavados(){
+  const total=parseFloat($('ml').value);
+  $('lavados').replaceChildren(...(actual.t?LAVADOS:[]).map(([a,b])=>{
+    const c=a/(a+b), li=document.createElement('li'), m=document.createElement('i'), t=document.createElement('span'), p=document.createElement('b');
+    m.style.background=css(lavado(actual.rgb,c));
+    const ml=n=>(total*n).toLocaleString('es-AR',{maximumFractionDigits:2})+' ml';
+    t.textContent=b?a+' mezcla : '+b+' '+DILUYENTE.toLowerCase()+(total>0?' · '+ml(c)+' + '+ml(1-c):''):'Mezcla pura'+(total>0?' · '+ml(1):'');
+    p.textContent=Math.round(c*100)+'%';
+    li.append(m,t,p); return li;
+  }));
+  $('agregarescala').disabled=!actual.t;
+}
 function calcular(){
   const luz=+$('luz').value/100;
   const meta=color.map(v=>Math.round(luz>0 ? v+(255-v)*luz : v*(1+luz)));
-  const L=lab(meta);
-  let mejor=Infinity;
-  actual=null;
-  for(const r of RECETAS){
-    const d=dist(L,r.lab), nota=d+r.t*.05; // ante empate, menos gotas
-    if(nota<mejor){mejor=nota; actual={...r,d,meta};}
-  }
+  actual=mejorReceta(meta);
   $('guardar').disabled=$('copiar').disabled=!actual;
   if(!actual) actual={p:BASES.map(()=>0),t:0,d:null,meta,rgb:[128,128,128]};
   for(const [id,c] of [['meta',meta],['mezcla',actual.rgb]]){
@@ -87,7 +108,15 @@ function calcular(){
   const d=actual.d;
   if(window.mostrarPiel) mostrarPiel();
   $('parecido').textContent=d===null?'Marcá al menos una tinta en Mi catálogo':d<3?'Muy parecido':d<8?'Parecido':d<15?'Aproximado':'Difícil de lograr con estas bases';
-  $('gotas').innerHTML=BASES.map((b,i)=>actual.p[i]?`<li style="animation-delay:${i*40}ms"><i style="background:${css(b.c)}"></i>${b.n}<b>${cantidad(actual.p[i],actual.t)}</b></li>`:'').join('');
+  // Se arma con nodos y textContent: el nombre de la tinta nunca se interpreta como HTML
+  $('gotas').replaceChildren(...BASES.flatMap((b,i)=>{
+    if(!actual.p[i]) return [];
+    const li=document.createElement('li'), m=document.createElement('i'), q=document.createElement('b');
+    li.style.animationDelay=i*40+'ms'; m.style.background=css(b.c);
+    q.textContent=cantidad(actual.p[i],actual.t);
+    li.append(m,b.n,q); return [li];
+  }));
+  mostrarLavados();
 }
 function cantidad(n,t){
   const gotas=n+(n>1?' gotas':' gota'), total=parseFloat($('ml').value);
@@ -112,14 +141,35 @@ function paleta(){
   }
   $('paleta').replaceChildren(...out.map((c,i)=>{
     const b=document.createElement('button');
-    b.style.background=css(c); b.style.animationDelay=i*35+'ms'; b.title=b.ariaLabel=nombre(c)+' '+hex(c); b.onclick=()=>elegir(c);
+    b.style.background=css(c); b.style.animationDelay=i*35+'ms'; b.title=b.ariaLabel=nombre(c)+' '+hex(c); b.dataset.hex=hex(c);
+    b.onclick=()=>{ if(multi){ const h=hex(c); sel.has(h)?sel.delete(h):sel.set(h,c); marcarSeleccion(); } elegir(c); };
     return b;
   }));
+  marcarSeleccion();
   return out;
 }
+// Elegir varios colores de la paleta para sumarlos juntos al trabajo
+let multi=false;
+const sel=new Map(); // hex -> color
+function marcarSeleccion(){
+  for(const b of $('paleta').children) multi?b.setAttribute('aria-pressed',sel.has(b.dataset.hex)):b.removeAttribute('aria-pressed');
+  $('varios').setAttribute('aria-pressed',multi);
+  $('varios').textContent=multi?'Listo':'Elegir varios';
+  $('agregarvarios').hidden=!multi;
+  $('agregarvarios').disabled=!sel.size;
+  $('agregarvarios').textContent=sel.size?'Agregar '+sel.size+' al trabajo':'Tocá los colores que quieras';
+}
+$('varios').onclick=()=>{ multi=!multi; if(!multi) sel.clear(); $('variosaviso').textContent=''; marcarSeleccion(); };
+$('agregarvarios').onclick=()=>{
+  const r=agregarColores([...sel.values()]);
+  $('variosaviso').textContent=r.n+(r.n===1?' color agregado':' colores agregados')+' al trabajo'
+    +(r.dup?' · '+r.dup+' ya estaba'+(r.dup>1?'n':''):'')+(r.sin?' · '+r.sin+' sin tintas para calcular':'')+'.';
+  sel.clear(); marcarSeleccion();
+};
 function cargar(w,h,dibujar){
   original.width=cv.width=w; original.height=cv.height=h;
   dibujar(original.getContext('2d'));
+  sel.clear(); $('variosaviso').textContent='';
   pintar(); mover(w/2,h/2,false); return paleta();
 }
 function ejemplo(){
@@ -142,18 +192,30 @@ $('file').onchange=$('foto').onchange=e=>{
 $('vista').onchange=()=>{ pintar(); mover(px,py,false); paleta(); calcular(); mostrarHistorial(); armarBases(); };
 const pu=$('puntero'), lupa=$('lupa');
 let px=0, py=0;
+// Área de muestra: radio en píxeles (0 = un solo punto). Se promedia en luz lineal
+try{ const a=localStorage.getItem('area'); if(a!==null && [...$('area').options].some(o=>o.value===a)) $('area').value=a; }catch{}
+function muestra(x,y){
+  const r=+$('area').value, x0=Math.max(0,x-r), y0=Math.max(0,y-r), x1=Math.min(cv.width-1,x+r), y1=Math.min(cv.height-1,y+r);
+  const d=original.getContext('2d').getImageData(x0,y0,x1-x0+1,y1-y0+1).data, s=[0,0,0];
+  let n=0;
+  for(let i=0;i<d.length;i+=4){ if(d[i+3]<8) continue; s[0]+=LIN[d[i]]; s[1]+=LIN[d[i+1]]; s[2]+=LIN[d[i+2]]; n++; }
+  if(!n){ const c=original.getContext('2d').getImageData(x,y,1,1).data; return [c[0],c[1],c[2]]; }
+  return s.map(v=>srgb(v/n));
+}
 function mover(x,y,tomar=true){
   px=Math.min(cv.width-1,Math.max(0,Math.round(x))); py=Math.min(cv.height-1,Math.max(0,Math.round(y)));
   const izq=(px+.5)/cv.width*100+'%', arr=(py+.5)/cv.height*100+'%';
   pu.style.left=lupa.style.left=izq; pu.style.top=lupa.style.top=arr;
-  const d=original.getContext('2d').getImageData(px,py,1,1).data, c=[d[0],d[1],d[2]];
+  const c=muestra(px,py), r=+$('area').value;
   pu.style.background=css(c);
-  const l=lupa.getContext('2d');
-  l.imageSmoothingEnabled=false; l.clearRect(0,0,110,110); l.drawImage(cv,px-5,py-5,11,11,0,0,110,110);
-  l.strokeStyle='#000'; l.lineWidth=3; l.strokeRect(50,50,10,10);
-  l.strokeStyle='#fff'; l.lineWidth=1; l.strokeRect(50,50,10,10);
+  // La lupa muestra el área promediada con un recuadro
+  const l=lupa.getContext('2d'), N=Math.max(11,2*r+5), k=110/N, lado=(2*r+1)*k, ini=(110-lado)/2;
+  l.imageSmoothingEnabled=false; l.clearRect(0,0,110,110); l.drawImage(cv,px-(N-1)/2,py-(N-1)/2,N,N,0,0,110,110);
+  l.strokeStyle='#000'; l.lineWidth=3; l.strokeRect(ini,ini,lado,lado);
+  l.strokeStyle='#fff'; l.lineWidth=1; l.strokeRect(ini,ini,lado,lado);
   if(tomar) elegir(c);
 }
+$('area').onchange=()=>{ try{localStorage.setItem('area',$('area').value)}catch{} mover(px,py); };
 const desde = e => { const r=cv.getBoundingClientRect(); mover((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height); };
 cv.onclick=desde;
 pu.onpointerdown=e=>{ pu.setPointerCapture(e.pointerId); lupa.hidden=false; desde(e); };

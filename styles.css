@@ -114,3 +114,11 @@ li:nth-child(2){animation-delay:0.05s}li:nth-child(3){animation-delay:0.10s}li:n
 @keyframes pop{from{opacity:0;transform:scale(.7)}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){h1 span{-webkit-text-fill-color:currentColor;color:var(--tx);background:none}}
+
+/* ===== Muestra por área, varios colores y lavados ===== */
+#paleta button{position:relative}
+#paleta button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac)}
+#paleta button[aria-pressed=true]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#lavados i{width:44px;height:28px;border-radius:8px;flex:none}
+#lavados li{flex-wrap:nowrap}#lavados span{flex:1;min-width:0;font-size:.9rem}
+button[hidden]{display:none}

@@ -67,6 +67,30 @@ $('agregar').onclick=()=>{
     bases:Object.fromEntries(BASES.map((b,i)=>[b.n,actual.p[i]]).filter(x=>x[1]))});
   mostrarTrabajo(); $('agregar').textContent='Agregado ✓'; setTimeout(()=>$('agregar').textContent='Agregar al trabajo',1500);
 };
+// Varios colores de la paleta: cada uno con su mejor receta. Los que ya están (mismo hex) se saltean
+function agregarColores(lista){
+  const ml=parseFloat($('ml').value)||5, r={n:0,dup:0,sin:0};
+  for(const c of lista){
+    const h=hex(c);
+    if(trabajo.colores.some(x=>x.hex===h)){ r.dup++; continue; }
+    const rec=mejorReceta(c);
+    if(!rec){ r.sin++; continue; }
+    trabajo.colores.push({hex:h,ml,bases:Object.fromEntries(BASES.map((b,i)=>[b.n,rec.p[i]]).filter(x=>x[1]))});
+    r.n++;
+  }
+  mostrarTrabajo(); return r;
+}
+// Escala de lavados: cada paso es la mezcla actual más diluyente (el diluyente cuenta como un insumo)
+$('agregarescala').onclick=()=>{
+  if(!actual.t) return;
+  const ml=parseFloat($('ml').value)||5;
+  for(const [a,b] of LAVADOS){
+    const bases=Object.fromEntries(BASES.map((x,i)=>[x.n,actual.p[i]*a]).filter(x=>x[1]));
+    if(b) bases[DILUYENTE]=actual.t*b;
+    trabajo.colores.push({hex:hex(lavado(actual.rgb,a/(a+b))),ml,bases});
+  }
+  mostrarTrabajo(); $('agregarescala').textContent='Agregada ✓'; setTimeout(()=>$('agregarescala').textContent='Agregar escala al trabajo',1500);
+};
 $('usarfoto').onclick=()=>{
   const s=Math.min(1,500/Math.max(original.width,original.height));
   const c=nodo('canvas',{width:original.width*s,height:original.height*s});

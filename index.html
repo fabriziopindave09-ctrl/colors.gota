@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#141a22">
 <script>try{var t=localStorage.getItem("tema");if(!/^(claro|oscuro|tinta|neon|oceano|bosque|atardecer)$/.test(t))t=matchMedia("(prefers-color-scheme:dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <header><h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="12" y1="6" x2="52" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--ac)"/><stop offset="1" style="stop-color:var(--ac2)"/></linearGradient></defs><path d="M32 5C32 5 12 27 12 40a20 20 0 0 0 40 0C52 27 32 5 32 5Z" fill="url(#lg)"/><path d="M22 41a10 10 0 0 0 7 9.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3.2" stroke-linecap="round"/></svg><span>Gota</span></h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="bajar">Descargar app</button><button id="tema" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.6-1.6-.6-2.5.9-1.5 2.1-1.5H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Tema</button></header>
@@ -42,8 +42,12 @@
     <label class="subir">Sacar foto<input type="file" id="foto" accept="image/*" capture="environment"></label>
     <div class="area"><canvas id="lienzo" aria-label="Imagen: tocá un punto para tomar el color"></canvas><button id="puntero" aria-label="Puntero: arrastralo o movelo con las flechas"></button><canvas id="lupa" width="110" height="110" hidden></canvas></div>
     <p class="nota">Arrastrá el puntero para elegir un punto exacto.</p>
+    <label>Área de muestra <select id="area"><option value="0">1 punto</option><option value="1">3×3</option><option value="2" selected>5×5</option><option value="4">9×9</option><option value="8">17×17</option></select></label>
+    <p class="nota">Promediar un área evita que el grano de la foto cambie la receta.</p>
     <h2>Colores principales</h2>
     <div id="paleta"></div>
+    <p><button id="varios" aria-pressed="false">Elegir varios</button> <button id="agregarvarios" hidden>Agregar al trabajo</button></p>
+    <p id="variosaviso" role="status"></p>
   </section>
   <section data-tab="color" id="receta" aria-live="polite">
     <div class="comparar"><div id="meta">Buscado</div><div id="mezcla">Mezcla</div></div>
@@ -56,6 +60,10 @@
     <label>Más oscuro o más claro<input type="range" id="luz" min="-40" max="40" value="0"></label>
     <button id="copiar">Copiar receta</button> <button id="link">Copiar link del color</button>
     <button id="agregar">Agregar al trabajo</button>
+    <h2>Escala de lavados</h2>
+    <p class="nota">La misma mezcla aclarada con diluyente (agua destilada u otro que uses), del más oscuro al más claro. Se ve sobre fondo claro.</p>
+    <ul id="lavados"></ul>
+    <button id="agregarescala">Agregar escala al trabajo</button>
     <h2>Sobre la piel</h2>
     <p>Recién hecho</p><div class="pieles" id="fresco"></div>
     <p>Curado</p><div class="pieles" id="curado"></div>
@@ -95,10 +103,10 @@
 </main>
 <footer>Gota · © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados.</footer>
 <script src="jszip.min.js"></script>
-<script src="data.js?v=12"></script>
-<script src="script.js?v=12"></script>
-<script src="trabajo.js?v=12"></script>
-<script src="copia.js?v=12"></script>
+<script src="data.js?v=14"></script>
+<script src="script.js?v=14"></script>
+<script src="trabajo.js?v=14"></script>
+<script src="copia.js?v=14"></script>
 <script>
 let pedido=null;
 addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); pedido=e; $('instalar').hidden=false; });
