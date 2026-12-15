@@ -1,6 +1,6 @@
 /*! © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados. */
-const CACHE='gota-v12';
-const ARCHIVOS=["./", "styles.css?v=11", "jszip.min.js", "data.js?v=11", "script.js?v=11", "trabajo.js?v=11", "copia.js?v=11", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.png", "instalar.mp4"];
+const CACHE='gota-v13';
+const ARCHIVOS=["./", "styles.css?v=12", "jszip.min.js", "data.js?v=12", "script.js?v=12", "trabajo.js?v=12", "copia.js?v=12", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.png", "favicon.svg", "icon-maskable-512.png", "instalar.mp4"];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS))); });
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()
   .then(k=>Promise.all(k.filter(n=>n.startsWith('gota-')&&n!==CACHE).map(n=>caches.delete(n))))

@@ -174,12 +174,44 @@ $('copiar').onclick=e=>copiar(e.target,texto(actual.meta,actual.p,actual.t));
 $('link').onclick=e=>copiar(e.target,location.href.split('#')[0]+'#'+hex(actual.meta).slice(1));
 
 const root=document.documentElement;
-let tema; try{tema=localStorage.getItem('tema')}catch{}
-root.dataset.tema=tema||(matchMedia('(prefers-color-scheme:dark)').matches?'oscuro':'claro');
-$('tema').onclick=()=>{
-  root.dataset.tema=root.dataset.tema==='oscuro'?'claro':'oscuro';
-  try{localStorage.setItem('tema',root.dataset.tema)}catch{}
-};
+const TEMAS=[
+  ['claro','Claro','#eef1f4','#ffffff','#2b50d9','#8a4fff'],
+  ['oscuro','Oscuro','#141a22','#1e2733','#8ea6ff','#c58aff'],
+  ['tinta','Tinta','#0e0e0e','#1a1a1a','#ff4d3d','#ffb347'],
+  ['neon','Neón','#0b0720','#161033','#00f0ff','#ff2bd6'],
+  ['oceano','Océano','#062a3a','#0c3d52','#4fd8e6','#7fa8ff'],
+  ['bosque','Bosque','#14231b','#1d3327','#a8d672','#f0d36a'],
+  ['atardecer','Atardecer','#2a1426','#3d1d36','#ffa65c','#ff5e87']
+];
+function aplicarTema(id,xy){
+  const poner=()=>{
+    root.dataset.tema=id;
+    try{localStorage.setItem('tema',id)}catch{}
+    const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=getComputedStyle(root).getPropertyValue('--bg').trim()||m.content;
+    for(const b of document.querySelectorAll('.tm')) b.setAttribute('aria-pressed',b.dataset.id===id);
+  };
+  if(!xy || !document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return poner();
+  const r=Math.hypot(Math.max(xy[0],innerWidth-xy[0]),Math.max(xy[1],innerHeight-xy[1]));
+  document.startViewTransition(poner).ready.then(()=>root.animate(
+    {clipPath:[`circle(0 at ${xy[0]}px ${xy[1]}px)`,`circle(${r}px at ${xy[0]}px ${xy[1]}px)`]},
+    {duration:650,easing:'cubic-bezier(.3,.7,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+}
+$('opciones').replaceChildren(...TEMAS.map(([id,nom,b,c,a,a2])=>{
+  const t=document.createElement('button'); t.className='tm'; t.dataset.id=id;
+  t.style.cssText=`--b:${b};--c:${c};--a:${a};--a2:${a2}`;
+  t.innerHTML='<i></i><span></span>'; t.lastChild.textContent=nom;
+  t.onclick=e=>aplicarTema(id,[e.clientX||innerWidth/2,e.clientY||innerHeight/2]);
+  return t;
+}));
+aplicarTema(TEMAS.some(t=>t[0]===root.dataset.tema)?root.dataset.tema:'oscuro');
+$('tema').onclick=()=>$('temas').showModal();
+// Efecto de onda al tocar botones
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest&&e.target.closest('button'); if(!b||b.disabled||b.id==='puntero'||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const r=b.getBoundingClientRect(), d=Math.max(r.width,r.height)/2, s=document.createElement('span');
+  s.className='rip'; s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+  b.appendChild(s); setTimeout(()=>s.remove(),650);
+});
 $('ml').oninput=()=>{ calcular(); mostrarHistorial(); };
 let editando=null;
 function actualizarCatalogo(){ grabar('catalogo',catalogo); armarRecetas(); armarBases(); calcular(); }
