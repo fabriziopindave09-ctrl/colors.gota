@@ -13,13 +13,18 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#141a22">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <header><h1>Gota</h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="tema">Modo claro / oscuro</button></header>
+<nav aria-label="Secciones"><button data-tab="color">Color</button><button data-tab="catalogo">Catálogo</button><button data-tab="trabajos">Trabajos</button></nav>
 <main>
-  <section>
+  <section data-tab="color">
     <p>Subí una imagen y tocala para saber cómo llegar a cada color.</p>
     <label class="subir">Elegir imagen<input type="file" id="file" accept="image/*"></label>
     <label class="subir">Sacar foto<input type="file" id="foto" accept="image/*" capture="environment"></label>
@@ -28,16 +33,11 @@
     <h2>Colores principales</h2>
     <div id="paleta"></div>
   </section>
-  <section id="receta" aria-live="polite">
+  <section data-tab="color" id="receta" aria-live="polite">
     <div class="comparar"><div id="meta">Buscado</div><div id="mezcla">Mezcla</div></div>
     <p><b id="nombre"></b> <b id="hex"></b> <span id="parecido"></span></p>
     <label>Marca <select id="marca"></select></label>
-    <details><summary>Mi catálogo de tintas</summary>
-      <p class="nota">Marcá las que tenés (hasta 12 por marca). Para sumar otra marca, escribila al guardar una tinta. Los colores Dynamic son aproximados: corregilos con tu frasco.</p>
-      <div id="bases"></div>
-      <p><input id="tn" placeholder="Nombre" aria-label="Nombre de la tinta"> <input id="tc" placeholder="Código" aria-label="Código"> <input id="tm" placeholder="Marca" aria-label="Marca" value="Dynamic"> <label>Color <input type="color" id="th" value="#808080"></label></p>
-      <button id="tpuntero">Usar color del puntero</button> <button id="tguardar">Guardar tinta</button>
-      <p id="cataviso" role="status"></p></details>
+    
     <h2>Cómo llegar</h2>
     <label>Cantidad total (ml) <input type="number" id="ml" min="0" step="any" inputmode="decimal" placeholder="Ej: 30"></label>
     <ul id="gotas"></ul>
@@ -53,7 +53,7 @@
     <ul id="historial"></ul>
     <p class="nota">Receta orientativa calculada en pantalla. La pintura o tinta real varía según marca y superficie: probá antes.</p>
   </section>
-  <section id="trabajo">
+  <section data-tab="trabajos" id="trabajo">
     <h2>Ficha del trabajo</h2>
     <label>Nombre <input id="tnombre"></label>
     <button id="usarfoto">Usar la imagen actual</button>
@@ -68,10 +68,25 @@
     <ul id="fichas"></ul>
     <p class="nota">Las fichas quedan solo en este navegador. Usá tintas para tatuar y seguí las indicaciones del fabricante para mezclarlas.</p>
   </section>
+  <section data-tab="catalogo">
+    <details open><summary>Mi catálogo de tintas</summary>
+      <p class="nota">Marcá las que tenés (hasta 12 por marca). Para sumar otra marca, escribila al guardar una tinta. Los colores Dynamic son aproximados: corregilos con tu frasco.</p>
+      <div id="bases"></div>
+      <p><input id="tn" placeholder="Nombre" aria-label="Nombre de la tinta"> <input id="tc" placeholder="Código" aria-label="Código"> <input id="tm" placeholder="Marca" aria-label="Marca" value="Dynamic"> <label>Color <input type="color" id="th" value="#808080"></label></p>
+      <button id="tpuntero">Usar color del puntero</button> <button id="tguardar">Guardar tinta</button>
+      <p id="cataviso" role="status"></p></details>
+    <h2>Copia de seguridad</h2>
+    <p>Guarda catálogo, fichas e historial en un zip. Al importar, lo que tenga el mismo nombre se reemplaza.</p>
+    <button id="exportar">Exportar copia</button> <label class="subir">Importar copia<input type="file" id="importar" accept=".zip,application/zip"></label>
+    <p id="copiaaviso" role="status"></p>
+  </section>
 </main>
 <footer>Gota · © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados.</footer>
-<script src="data.js?v=8"></script>
-<script src="script.js?v=8"></script>
-<script src="trabajo.js?v=8"></script>
+<script src="jszip.min.js"></script>
+<script src="data.js?v=10"></script>
+<script src="script.js?v=10"></script>
+<script src="trabajo.js?v=10"></script>
+<script src="copia.js?v=10"></script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>

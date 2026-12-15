@@ -65,7 +65,7 @@ $('agregar').onclick=()=>{
   if(!actual.t) return;
   trabajo.colores.push({hex:hex(actual.meta),ml:parseFloat($('ml').value)||5,
     bases:Object.fromEntries(BASES.map((b,i)=>[b.n,actual.p[i]]).filter(x=>x[1]))});
-  mostrarTrabajo(); $('aviso').textContent='Color agregado al trabajo.';
+  mostrarTrabajo(); $('agregar').textContent='Agregado ✓'; setTimeout(()=>$('agregar').textContent='Agregar al trabajo',1500);
 };
 $('usarfoto').onclick=()=>{
   const s=Math.min(1,500/Math.max(original.width,original.height));

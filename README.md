@@ -9,3 +9,6 @@ HTML, CSS y JS puro, sin build.
 
 ## Derechos
 © 2026 **Fabrizio Pindave**, alias **@rebelkidfbrii**. **Todos los derechos reservados.** Ver `LICENSE`.
+
+## Terceros
+`jszip.min.js`: JSZip 3.10.1 (MIT o GPLv3).
