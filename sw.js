@@ -1,5 +1,5 @@
 /*! © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados. */
-const CACHE='gota-v13';
+const CACHE='gota-v15';
 const ARCHIVOS=["./", "styles.css?v=12", "jszip.min.js", "data.js?v=12", "script.js?v=12", "trabajo.js?v=12", "copia.js?v=12", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.png", "favicon.svg", "icon-maskable-512.png", "instalar.mp4"];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS))); });
 self.addEventListener('activate',e=>e.waitUntil(caches.keys()
