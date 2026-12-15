@@ -1,0 +1,8 @@
+# Gota
+
+HTML, CSS y JS puro, sin build.
+
+## Publicar en GitHub Pages
+1. Subí estos archivos a un repositorio.
+2. Settings → Pages → rama principal, carpeta raíz.
+3. Al cambiar `script.js` o `styles.css`, subí el número `?v=` en `index.html`.

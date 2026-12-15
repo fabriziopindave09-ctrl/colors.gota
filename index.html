@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gota · de la imagen a la mezcla</title>
+<meta name="description" content="Subí una imagen, elegí un color y mirá cuántas gotas de cada base necesitás.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gota · de la imagen a la mezcla">
+<meta property="og:description" content="Sacá el color de una foto y mirá cómo llegar.">
+<meta property="og:image" content="https://fabriziopindave09-ctrl.github.io/gota/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+<header><h1>Gota</h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="tema">Modo claro / oscuro</button></header>
+<main>
+  <section>
+    <p>Subí una imagen y tocala para saber cómo llegar a cada color.</p>
+    <label class="subir">Elegir imagen<input type="file" id="file" accept="image/*"></label>
+    <label class="subir">Sacar foto<input type="file" id="foto" accept="image/*" capture="environment"></label>
+    <canvas id="lienzo" aria-label="Imagen: tocá un punto para tomar el color"></canvas>
+    <h2>Colores principales</h2>
+    <div id="paleta"></div>
+  </section>
+  <section id="receta" aria-live="polite">
+    <div class="comparar"><div id="meta">Buscado</div><div id="mezcla">Mezcla</div></div>
+    <p><b id="nombre"></b> <b id="hex"></b> <span id="parecido"></span></p>
+    <h2>Cómo llegar</h2>
+    <ul id="gotas"></ul>
+    <label>Más oscuro o más claro<input type="range" id="luz" min="-40" max="40" value="0"></label>
+    <button id="copiar">Copiar receta</button> <button id="link">Copiar link del color</button>
+    <p class="nota">Receta orientativa calculada en pantalla. La pintura o tinta real varía según marca y superficie: probá antes.</p>
+  </section>
+</main>
+<script src="data.js?v=2"></script>
+<script src="script.js?v=2"></script>
+</body>
+</html>
