@@ -6,14 +6,15 @@
 <title>Gota · de la imagen a la mezcla</title>
 <meta name="description" content="Subí una imagen, elegí un color y mirá cuántas gotas de cada base necesitás.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gota · de la imagen a la mezcla">
-<meta property="og:description" content="Sacá el color de una foto y mirá cómo llegar.">
-<meta property="og:image" content="https://fabriziopindave09-ctrl.github.io/gota/og-image.png">
+<meta property="og:title" content="Gota · mezclas de color para tatuadores">
+<meta property="og:description" content="Recetas desde una foto, catálogo de tintas y fichas por trabajo.">
+<meta property="og:image" content="https://fabriziopindave09-ctrl.github.io/colors.gota/og-image.png?v=2">
+<meta property="og:url" content="https://fabriziopindave09-ctrl.github.io/colors.gota/">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <header><h1>Gota</h1><label>Vista <select id="vista"><option value="">Normal</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option><option value="acro">Acromatopsia</option></select></label><button id="tema">Modo claro / oscuro</button></header>
@@ -22,21 +23,55 @@
     <p>Subí una imagen y tocala para saber cómo llegar a cada color.</p>
     <label class="subir">Elegir imagen<input type="file" id="file" accept="image/*"></label>
     <label class="subir">Sacar foto<input type="file" id="foto" accept="image/*" capture="environment"></label>
-    <canvas id="lienzo" aria-label="Imagen: tocá un punto para tomar el color"></canvas>
+    <div class="area"><canvas id="lienzo" aria-label="Imagen: tocá un punto para tomar el color"></canvas><button id="puntero" aria-label="Puntero: arrastralo o movelo con las flechas"></button><canvas id="lupa" width="110" height="110" hidden></canvas></div>
+    <p class="nota">Arrastrá el puntero para elegir un punto exacto.</p>
     <h2>Colores principales</h2>
     <div id="paleta"></div>
   </section>
   <section id="receta" aria-live="polite">
     <div class="comparar"><div id="meta">Buscado</div><div id="mezcla">Mezcla</div></div>
     <p><b id="nombre"></b> <b id="hex"></b> <span id="parecido"></span></p>
+    <label>Marca <select id="marca"></select></label>
+    <details><summary>Mi catálogo de tintas</summary>
+      <p class="nota">Marcá las que tenés (hasta 12 por marca). Para sumar otra marca, escribila al guardar una tinta. Los colores Dynamic son aproximados: corregilos con tu frasco.</p>
+      <div id="bases"></div>
+      <p><input id="tn" placeholder="Nombre" aria-label="Nombre de la tinta"> <input id="tc" placeholder="Código" aria-label="Código"> <input id="tm" placeholder="Marca" aria-label="Marca" value="Dynamic"> <label>Color <input type="color" id="th" value="#808080"></label></p>
+      <button id="tpuntero">Usar color del puntero</button> <button id="tguardar">Guardar tinta</button>
+      <p id="cataviso" role="status"></p></details>
     <h2>Cómo llegar</h2>
+    <label>Cantidad total (ml) <input type="number" id="ml" min="0" step="any" inputmode="decimal" placeholder="Ej: 30"></label>
     <ul id="gotas"></ul>
     <label>Más oscuro o más claro<input type="range" id="luz" min="-40" max="40" value="0"></label>
     <button id="copiar">Copiar receta</button> <button id="link">Copiar link del color</button>
+    <button id="agregar">Agregar al trabajo</button>
+    <h2>Sobre la piel</h2>
+    <p>Recién hecho</p><div class="pieles" id="fresco"></div>
+    <p>Curado</p><div class="pieles" id="curado"></div>
+    <p class="nota">Orientativo: simula el color buscado. El resultado real depende de la piel, la técnica, la tinta y la cicatrización.</p>
+    <button id="guardar">Guardar receta</button>
+    <h2>Historial</h2>
+    <ul id="historial"></ul>
     <p class="nota">Receta orientativa calculada en pantalla. La pintura o tinta real varía según marca y superficie: probá antes.</p>
   </section>
+  <section id="trabajo">
+    <h2>Ficha del trabajo</h2>
+    <label>Nombre <input id="tnombre"></label>
+    <button id="usarfoto">Usar la imagen actual</button>
+    <img id="tfoto" alt="Diseño del trabajo" hidden>
+    <h2>Tintas a preparar</h2>
+    <ul id="colores"></ul>
+    <ul id="totales"></ul>
+    <label>Notas <textarea id="tnotas" rows="3"></textarea></label>
+    <button id="gficha">Guardar ficha</button> <button id="imprimir">Imprimir o PDF</button> <button id="nuevo">Trabajo nuevo</button>
+    <p id="aviso" role="status"></p>
+    <h2>Fichas guardadas</h2>
+    <ul id="fichas"></ul>
+    <p class="nota">Las fichas quedan solo en este navegador. Usá tintas para tatuar y seguí las indicaciones del fabricante para mezclarlas.</p>
+  </section>
 </main>
-<script src="data.js?v=2"></script>
-<script src="script.js?v=2"></script>
+<footer>Gota · © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados.</footer>
+<script src="data.js?v=8"></script>
+<script src="script.js?v=8"></script>
+<script src="trabajo.js?v=8"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+/*! © 2026 Fabrizio Pindave (@rebelkidfbrii). Todos los derechos reservados. */
 const $ = id => document.getElementById(id);
 const cv = $('lienzo'), ctx = cv.getContext('2d', {willReadFrequently:true});
 const hex = c => '#' + c.map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -12,8 +13,13 @@ function lab([r,g,b]){
 const dist = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 
 // Mezcla sustractiva aproximada: media geométrica ponderada de la luz reflejada
-const LOG = BASES.map(b => b.c.map(v => Math.log(lin(v)+.005)));
+let LOG=[];
 const RECETAS = [];
+const MAX_ACTIVAS = 12;
+function armarRecetas(){
+BASES=catalogo.filter(t=>t.usar && t.marca===marca).map(t=>({n:t.n,c:t.hex.slice(1).match(/../g).map(x=>parseInt(x,16))}));
+LOG = BASES.map(b => b.c.map(v => Math.log(lin(v)+.005)));
+RECETAS.length=0;
 (function armar(i, resto, p, usadas, t){
   if(i===BASES.length){
     if(!t) return;
@@ -25,6 +31,7 @@ const RECETAS = [];
   for(let k=0;k<=max;k++){ p[i]=k; armar(i+1,resto-k,p,usadas+(k>0),t+k); }
   p[i]=0;
 })(0,MAX_GOTAS,BASES.map(()=>0),0,0);
+}
 
 // Simulación de daltonismo (matrices aproximadas sobre RGB lineal)
 const MATRICES={
@@ -49,16 +56,28 @@ function pintar(){
   ctx.putImageData(im,0,0);
 }
 
+function leer(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return Array.isArray(v)?v:def; }catch{ return def; } }
+function grabar(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch{} }
+let catalogo=leer('catalogo',structuredClone(CATALOGO_INICIAL));
+// Quien ya tenía un catálogo guardado recupera las genéricas
+if(!catalogo.some(t=>t.marca==='Genéricas')) catalogo=[...CATALOGO_INICIAL.filter(t=>t.marca==='Genéricas').map(t=>({...t})),...catalogo];
+let marca='Genéricas';
+try{ marca=localStorage.getItem('marca')||marca; }catch{}
+const activas = m => catalogo.filter(t=>t.usar && t.marca===m).length;
+let historial=leer('historial',[]);
 let color=[120,160,90], actual;
 function calcular(){
   const luz=+$('luz').value/100;
   const meta=color.map(v=>Math.round(luz>0 ? v+(255-v)*luz : v*(1+luz)));
   const L=lab(meta);
   let mejor=Infinity;
+  actual=null;
   for(const r of RECETAS){
     const d=dist(L,r.lab), nota=d+r.t*.05; // ante empate, menos gotas
     if(nota<mejor){mejor=nota; actual={...r,d,meta};}
   }
+  $('guardar').disabled=$('copiar').disabled=!actual;
+  if(!actual) actual={p:BASES.map(()=>0),t:0,d:null,meta,rgb:[128,128,128]};
   for(const [id,c] of [['meta',meta],['mezcla',actual.rgb]]){
     $(id).style.background=css(c);
     $(id).style.color=lab(ver(c))[0]>55?'#000':'#fff';
@@ -66,9 +85,15 @@ function calcular(){
   $('hex').textContent=hex(meta);
   $('nombre').textContent=nombre(meta);
   const d=actual.d;
-  $('parecido').textContent=d<3?'Muy parecido':d<8?'Parecido':d<15?'Aproximado':'Difícil de lograr con estas bases';
-  $('gotas').innerHTML=BASES.map((b,i)=>actual.p[i]?`<li style="animation-delay:${i*40}ms"><i style="background:${css(b.c)}"></i>${b.n}<b>${actual.p[i]} ${actual.p[i]>1?'gotas':'gota'}</b></li>`:'').join('');
+  if(window.mostrarPiel) mostrarPiel();
+  $('parecido').textContent=d===null?'Marcá al menos una tinta en Mi catálogo':d<3?'Muy parecido':d<8?'Parecido':d<15?'Aproximado':'Difícil de lograr con estas bases';
+  $('gotas').innerHTML=BASES.map((b,i)=>actual.p[i]?`<li style="animation-delay:${i*40}ms"><i style="background:${css(b.c)}"></i>${b.n}<b>${cantidad(actual.p[i],actual.t)}</b></li>`:'').join('');
 }
+function cantidad(n,t){
+  const gotas=n+(n>1?' gotas':' gota'), total=parseFloat($('ml').value);
+  return total>0 ? (total*n/t).toLocaleString('es-AR',{maximumFractionDigits:2})+' ml · '+gotas : gotas;
+}
+const texto = (meta,p,t) => hex(meta)+': '+BASES.map((b,i)=>p[i]?cantidad(p[i],t)+' de '+b.n:'').filter(Boolean).join(' + ');
 function elegir(c){ color=c; $('luz').value=0; calcular(); }
 
 function paleta(){
@@ -95,7 +120,7 @@ function paleta(){
 function cargar(w,h,dibujar){
   original.width=cv.width=w; original.height=cv.height=h;
   dibujar(original.getContext('2d'));
-  pintar(); return paleta();
+  pintar(); mover(w/2,h/2,false); return paleta();
 }
 function ejemplo(){
   cargar(600,400,x=>['#8ec5d6','#e9a23b','#8b3a4a','#4f7d4a','#70309a','#f291b5'].forEach((c,i)=>{
@@ -114,11 +139,30 @@ $('file').onchange=$('foto').onchange=e=>{
   img.onerror=()=>alert('No se pudo abrir la imagen. Probá con un JPG o PNG.');
   img.src=URL.createObjectURL(f); e.target.value='';
 };
-$('vista').onchange=()=>{ pintar(); paleta(); calcular(); };
-cv.onclick=e=>{
-  const r=cv.getBoundingClientRect();
-  const d=original.getContext('2d').getImageData((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height,1,1).data;
-  elegir([d[0],d[1],d[2]]);
+$('vista').onchange=()=>{ pintar(); mover(px,py,false); paleta(); calcular(); mostrarHistorial(); armarBases(); };
+const pu=$('puntero'), lupa=$('lupa');
+let px=0, py=0;
+function mover(x,y,tomar=true){
+  px=Math.min(cv.width-1,Math.max(0,Math.round(x))); py=Math.min(cv.height-1,Math.max(0,Math.round(y)));
+  const izq=(px+.5)/cv.width*100+'%', arr=(py+.5)/cv.height*100+'%';
+  pu.style.left=lupa.style.left=izq; pu.style.top=lupa.style.top=arr;
+  const d=original.getContext('2d').getImageData(px,py,1,1).data, c=[d[0],d[1],d[2]];
+  pu.style.background=css(c);
+  const l=lupa.getContext('2d');
+  l.imageSmoothingEnabled=false; l.clearRect(0,0,110,110); l.drawImage(cv,px-5,py-5,11,11,0,0,110,110);
+  l.strokeStyle='#000'; l.lineWidth=3; l.strokeRect(50,50,10,10);
+  l.strokeStyle='#fff'; l.lineWidth=1; l.strokeRect(50,50,10,10);
+  if(tomar) elegir(c);
+}
+const desde = e => { const r=cv.getBoundingClientRect(); mover((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height); };
+cv.onclick=desde;
+pu.onpointerdown=e=>{ pu.setPointerCapture(e.pointerId); lupa.hidden=false; desde(e); };
+pu.onpointermove=e=>{ if(pu.hasPointerCapture(e.pointerId)) desde(e); };
+pu.onpointerup=pu.onpointercancel=pu.onlostpointercapture=()=>lupa.hidden=true;
+pu.onkeydown=e=>{
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!m) return;
+  e.preventDefault(); const paso=e.shiftKey?10:1; mover(px+m[0]*paso,py+m[1]*paso);
 };
 $('luz').oninput=calcular;
 function copiar(btn,texto){
@@ -126,7 +170,7 @@ function copiar(btn,texto){
   navigator.clipboard.writeText(texto).then(()=>btn.textContent='Copiado',()=>btn.textContent='No se pudo copiar')
     .finally(()=>setTimeout(()=>btn.textContent=antes,1500));
 }
-$('copiar').onclick=e=>copiar(e.target,hex(actual.meta)+': '+BASES.map((b,i)=>actual.p[i]?actual.p[i]+' '+b.n:'').filter(Boolean).join(' + '));
+$('copiar').onclick=e=>copiar(e.target,texto(actual.meta,actual.p,actual.t));
 $('link').onclick=e=>copiar(e.target,location.href.split('#')[0]+'#'+hex(actual.meta).slice(1));
 
 const root=document.documentElement;
@@ -136,6 +180,66 @@ $('tema').onclick=()=>{
   root.dataset.tema=root.dataset.tema==='oscuro'?'claro':'oscuro';
   try{localStorage.setItem('tema',root.dataset.tema)}catch{}
 };
+$('ml').oninput=()=>{ calcular(); mostrarHistorial(); };
+let editando=null;
+function actualizarCatalogo(){ grabar('catalogo',catalogo); armarRecetas(); armarBases(); calcular(); }
+function armarBases(){
+  const marcas=[...new Set(catalogo.map(t=>t.marca))];
+  if(!marcas.includes(marca)){ marca=marcas[0]||'Genéricas'; armarRecetas(); calcular(); }
+  $('marca').replaceChildren(...marcas.map(m=>{ const o=document.createElement('option'); o.value=o.textContent=m; return o; }));
+  $('marca').value=marca;
+  $('bases').replaceChildren(...catalogo.map((t,i)=>[t,i]).filter(([t])=>t.marca===marca).map(([t,i])=>{
+    const fila=document.createElement('div'), l=document.createElement('label'), x=document.createElement('input'),
+      m=document.createElement('i'), ed=document.createElement('button'), del=document.createElement('button');
+    x.type='checkbox'; x.checked=t.usar;
+    x.onchange=()=>{
+      if(x.checked && activas(t.marca)>=MAX_ACTIVAS){ x.checked=false; $('cataviso').textContent='Podés usar hasta '+MAX_ACTIVAS+' tintas a la vez. Desmarcá una.'; return; }
+      t.usar=x.checked; $('cataviso').textContent=''; actualizarCatalogo();
+    };
+    m.style.background=css(t.hex.slice(1).match(/../g).map(v=>parseInt(v,16)));
+    l.append(x,m,' '+t.n+(t.cod?' · '+t.cod:'')+' · '+t.marca);
+    ed.textContent='Editar'; ed.onclick=()=>{ editando=t; $('tn').value=t.n; $('tc').value=t.cod; $('tm').value=t.marca; $('th').value=t.hex; $('tn').focus(); };
+    del.textContent='✕'; del.ariaLabel='Borrar '+t.n;
+    del.onclick=()=>{
+      if(del.textContent==='✕'){ del.textContent='¿Borrar?'; return; }
+      catalogo.splice(i,1); if(editando===t) editando=null; actualizarCatalogo();
+    };
+    fila.append(l,ed,del); return fila;
+  }));
+}
+function elegirMarca(m){ marca=m; try{localStorage.setItem('marca',m)}catch{} }
+$('marca').onchange=e=>{ elegirMarca(e.target.value); $('tm').value=marca; actualizarCatalogo(); };
+$('tpuntero').onclick=()=>$('th').value=hex(color).toLowerCase();
+$('tguardar').onclick=()=>{
+  const n=$('tn').value.trim();
+  if(!n){ $('cataviso').textContent='Poné el nombre de la tinta.'; return; }
+  if(catalogo.some(k=>k!==editando && k.n.toLowerCase()===n.toLowerCase())){ $('cataviso').textContent='Ya hay una tinta con ese nombre.'; return; }
+  const datos={n,cod:$('tc').value.trim(),marca:$('tm').value.trim()||'Sin marca',hex:$('th').value};
+  if(editando) Object.assign(editando,datos);
+  else catalogo.push({...datos,usar:activas(datos.marca)<MAX_ACTIVAS});
+  editando=null; $('tn').value=$('tc').value=''; elegirMarca(datos.marca); $('cataviso').textContent='Tinta guardada.'; actualizarCatalogo();
+};
+function mostrarHistorial(){
+  // Se guarda por nombre de base para que sirva aunque cambie data.js
+  $('historial').replaceChildren(...historial.map((r,i)=>{
+    const li=document.createElement('li'), ver1=document.createElement('button'), del=document.createElement('button');
+    const c=r.hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+    const t=Object.values(r.bases).reduce((a,n)=>a+n,0);
+    ver1.textContent=hex(c)+': '+Object.entries(r.bases).map(([b,n])=>cantidad(n,t)+' de '+b).join(' + '); ver1.style.borderLeft='18px solid '+css(c);
+    ver1.onclick=()=>{ elegir(c); $('receta').scrollIntoView({behavior:'smooth'}); };
+    del.textContent='✕'; del.ariaLabel='Borrar '+r.hex;
+    del.onclick=()=>{ historial.splice(i,1); grabar('historial',historial); mostrarHistorial(); };
+    li.append(ver1,del); return li;
+  }));
+  if(!historial.length) $('historial').textContent='Todavía no guardaste recetas.';
+}
+$('guardar').onclick=()=>{
+  const r={hex:hex(actual.meta),bases:Object.fromEntries(BASES.map((b,i)=>[b.n,actual.p[i]]).filter(x=>x[1]))};
+  historial=[r,...historial.filter(x=>x.hex!==r.hex)].slice(0,30);
+  grabar('historial',historial); mostrarHistorial();
+};
+armarRecetas();
 ejemplo();
+armarBases(); mostrarHistorial();
 const h=location.hash.slice(1);
 elegir(/^[0-9a-f]{6}$/i.test(h)?h.match(/../g).map(x=>parseInt(x,16)):[79,125,74]);
